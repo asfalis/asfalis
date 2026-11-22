@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.apk
+*.ap_
+*.dex
+*.class
+*.jks
+*.keystore
+
+# Firebase client config contains this project's API keys/app IDs.
+# Keep it out of the repo; each developer copies their own from the
+# Firebase Console into app/google-services.json.
+google-services.json

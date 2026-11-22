@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Asfalís</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_controls">Controls</string>
+    <string name="nav_location">Location</string>
+    <string name="nav_assistant">Assistant</string>
+    <string name="nav_settings">Settings</string>
+</resources>

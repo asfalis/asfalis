@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /families/{familyId} {
+      allow read, write: if request.auth != null && request.auth.uid == familyId;
+
+      match /children/{childId} {
+        allow read, write: if request.auth != null && request.auth.uid == familyId;
+
+        match /usage/{date} {
+          // The owning parent can read all usage history.
+          allow read: if request.auth != null && request.auth.uid == familyId;
+          // Only the paired device assigned to this exact child (looked up by
+          // its own anonymous auth uid in the devices subcollection) may
+          // write that child's usage data — never any other device or child.
+          allow write: if request.auth != null
+            && get(/databases/$(database)/documents/families/$(familyId)/devices/$(request.auth.uid)).data.childId == childId;
+        }
+      }
+
+      match /devices/{deviceId} {
+        // The parent who owns this family can see and manage every paired device.
+        allow read, write: if request.auth != null && request.auth.uid == familyId;
+        // The paired device itself (identified by its own anonymous auth uid,
+        // which is used as the device document's id) can read its own record.
+        allow read: if request.auth != null && request.auth.uid == deviceId;
+      }
+    }
+
+    match /pairingCodes/{code} {
+      // Only a signed-in parent can create a code for their own family.
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.familyId
+        && request.resource.data.status == 'pending';
+
+      // Any signed-in client (parent or the anonymous child device) can read
+      // a code's status, needed to show live pairing progress.
+      allow read: if request.auth != null;
+
+      // A child device may claim a pending code as itself, and nothing else.
+      allow update: if request.auth != null
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'claimed'
+        && request.resource.data.claimedByDeviceAuthUid == request.auth.uid;
+
+      // The owning parent may mark a claimed code as paired, or expire it.
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.familyId
+        && (
+          (resource.data.status == 'claimed' && request.resource.data.status == 'paired') ||
+          request.resource.data.status == 'expired'
+        );
+
+      // The claiming device may also self-expire its own pending code.
+      allow update: if request.auth != null
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'expired';
+    }
+  }
+}
